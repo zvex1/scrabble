@@ -1,5 +1,5 @@
 // Offline support: precache the app shell, serve cache-first, refresh in the background.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'cheatsheet-' + VERSION;
 const FILES = [
   './',

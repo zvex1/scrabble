@@ -35,7 +35,7 @@ export default function mount(root) {
     h('div.stat', h('b', String(lifetime)), h('span', 'all-time answers')),
   ));
 
-  root.append(h('div.legend', h('span.m'), 'mastered (3+ day interval) ', h('span.l'), 'learning ', h('span.f'), 'new'));
+  root.append(h('div.legend', h('span.m'), 'mastered (7+ day interval) ', h('span.l'), 'learning ', h('span.f'), 'new'));
 
   for (const [title, rows] of SECTIONS) {
     root.append(h('h2.section', title));

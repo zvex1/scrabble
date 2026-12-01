@@ -4,7 +4,8 @@ const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 // Box -> interval until the card is due again.
 const INTERVALS = [0, 1 * MIN, 10 * MIN, 1 * DAY, 3 * DAY, 7 * DAY, 21 * DAY, 60 * DAY];
 export const MAX_BOX = INTERVALS.length - 1;
-export const MASTERED_BOX = 4; // seen correctly at a 3-day interval
+export const MASTERED_BOX = 5; // answered correctly at a 7-day interval
+const KNOWN_BOX = 4; // a new card answered correctly first time: back in ~3 days
 
 function fresh() {
   return { cards: {}, lists: {}, days: {}, settings: {} };
@@ -47,13 +48,14 @@ export function grade(id, correct) {
   const isNew = !c;
   if (!c) c = S.cards[id] = { b: 0, due: 0, ok: 0, bad: 0 };
   if (correct) {
-    c.b = isNew ? 3 : Math.min(c.b + 1, MAX_BOX);
+    c.b = isNew ? KNOWN_BOX : Math.min(c.b + 1, MAX_BOX);
     c.ok++;
   } else {
     c.b = 1;
     c.bad++;
   }
-  const jitter = c.b >= 3 ? 0.9 + Math.random() * 0.2 : 1;
+  // Spread cards learned together over different days so sessions don't replay as a block.
+  const jitter = c.b >= 3 ? 0.75 + Math.random() * 0.5 : 1;
   c.due = now + INTERVALS[c.b] * jitter;
   c.last = now;
   const d = (S.days[today()] ||= { n: 0, ok: 0 });
@@ -63,29 +65,33 @@ export function grade(id, correct) {
   return c;
 }
 
+const any = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const NEW_SHARE = 0.3; // fraction of picks that are new cards even while reviews are due
+
 /**
- * Choose the next card from candidate ids.
- *  1. most overdue card (skipping recently shown ones)
- *  2. otherwise a random unseen card
- *  3. otherwise the card coming due soonest (early review)
+ * Choose the next card from candidate ids (skipping recently shown ones).
+ *  - Cards due for review, in random order, mixed with ~30% new cards.
+ *  - Once nothing is due: new cards at random.
+ *  - Once everything has been seen: one of the cards coming due soonest (early review).
  * Returns { id, kind: 'due' | 'new' | 'early' } or null.
  */
 export function pick(ids, recent = []) {
   const now = Date.now();
   const skip = new Set(recent);
-  let best = null, bestDue = Infinity;
-  const unseen = [];
-  let early = null, earlyDue = Infinity;
+  const due = [], unseen = [], seen = [];
   for (const id of ids) {
     if (skip.has(id)) continue;
     const c = S.cards[id];
-    if (!c) { unseen.push(id); continue; }
-    if (c.due <= now && c.due < bestDue) { best = id; bestDue = c.due; }
-    if (c.due < earlyDue) { early = id; earlyDue = c.due; }
+    if (!c) unseen.push(id);
+    else if (c.due <= now) due.push(id);
+    else seen.push(id);
   }
-  if (best) return { id: best, kind: 'due' };
-  if (unseen.length) return { id: unseen[Math.floor(Math.random() * unseen.length)], kind: 'new' };
-  if (early) return { id: early, kind: 'early' };
+  if (due.length && (!unseen.length || Math.random() >= NEW_SHARE)) return { id: any(due), kind: 'due' };
+  if (unseen.length) return { id: any(unseen), kind: 'new' };
+  if (seen.length) {
+    seen.sort((a, b) => S.cards[a].due - S.cards[b].due);
+    return { id: any(seen.slice(0, 10)), kind: 'early' };
+  }
   // Everything is in `recent`: fall back to any candidate.
   if (ids.length) return { id: ids[Math.floor(Math.random() * ids.length)], kind: 'early' };
   return null;

@@ -14,7 +14,7 @@ A Scrabble practice app you can install on your phone. It is built from *The Che
 | F | Dump the Rack | Given a rack with too many vowels, I's or U's, find the sheet word that gets rid of the most. |
 | G | Progress | See spaced-repetition stats for every mode, plus backup/restore. |
 
-Every quiz card uses Leitner spaced repetition: a miss comes back in a minute, and a correct answer pushes the card further out (1 day, 3, 7, 21, 60). Progress is stored in `localStorage` on the device.
+Every quiz card uses Leitner spaced repetition: a miss comes back in a minute, and a correct answer pushes the card further out (3 days, then 7, 21, 60). Reviews come in random order, mixed with new cards. Progress is stored in `localStorage` on the device.
 
 ## Hosting
 
