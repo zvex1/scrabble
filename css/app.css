@@ -84,12 +84,7 @@ main {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .modecard:active { transform: scale(.99); }
-.modecard .letter {
-  grid-row: 1 / 3; align-self: center;
-  width: 44px; height: 44px; display: grid; place-items: center;
-  background: var(--tile); color: var(--tile-ink); border-radius: 8px; font-weight: 800; font-size: 22px;
-  box-shadow: inset 0 -3px 0 var(--tile-edge);
-}
+.modecard .letter { --tile-size: 44px; grid-row: 1 / 3; align-self: center; }
 .mtitle { font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .mblurb { color: var(--muted); font-size: 14px; }
 .badge { background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }

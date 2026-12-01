@@ -1,5 +1,5 @@
 // Offline support: precache the app shell, serve cache-first, refresh in the background.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'cheatsheet-' + VERSION;
 const FILES = [
   './',
@@ -9,6 +9,7 @@ const FILES = [
   'js/app.js',
   'js/data.js',
   'js/lexicon.js',
+  'js/common.js',
   'js/srs.js',
   'js/ui.js',
   'js/modes/valid.js',

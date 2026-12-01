@@ -1,6 +1,6 @@
 // Router + home screen.
 import * as srs from './srs.js';
-import { h, clearToast } from './ui.js';
+import { h, clearToast, tile } from './ui.js';
 import valid from './modes/valid.js';
 import hooks from './modes/hooks.js';
 import stems from './modes/stems.js';
@@ -30,7 +30,7 @@ function home() {
     h('div.homegrid', MODES.map((m) => {
       const due = m.prefix ? srs.dueCount(m.prefix) : 0;
       return h('a.modecard', { href: '#/' + m.key },
-        h('span.letter', m.key.toUpperCase()),
+        tile(m.key.toUpperCase(), { class: 'letter' }),
         h('span.mtitle', m.title, due ? h('span.badge', { 'aria-label': `${due} due` }, String(due)) : null),
         h('span.mblurb', m.blurb));
     })),

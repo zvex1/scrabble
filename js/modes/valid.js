@@ -1,18 +1,22 @@
 // A. Valid or phony?
 import { TWOS, THREES, HEAVY4_LIST, THREE, HEAVY4, validity, makePhony, neighbours, hooksOf } from '../lexicon.js';
+import { COMMON } from '../common.js';
 import * as srs from '../srs.js';
 import { h, tileWord, chips } from '../ui.js';
 
 const POOLS = [['2', '2s'], ['3', '3s'], ['4', 'JQXZ 4s'], ['all', 'All']];
 const POOL_WORDS = { 2: TWOS, 3: THREES, 4: HEAVY4_LIST };
 
-export function poolIds(pool) {
+const FILTERS = [['all', 'All words'], ['skip', 'Skip basic words']];
+
+export function poolIds(pool, skipCommon = false) {
   const lens = pool === 'all' ? ['2', '3', '4'] : [pool];
-  return lens.flatMap((l) => POOL_WORDS[l].map((w) => 'A:' + w));
+  return lens.flatMap((l) => POOL_WORDS[l].filter((w) => !(skipCommon && COMMON.has(w))).map((w) => 'A:' + w));
 }
 
 export default function mount(root) {
   let pool = srs.setting('A', 'all');
+  let skipCommon = srs.setting('A.skip', false);
   let current = null; // { word, valid, id }
   let answered = false;
   const recent = [];
@@ -28,11 +32,12 @@ export default function mount(root) {
 
   root.append(
     chips(POOLS, pool, (v) => { pool = v; srs.setSetting('A', v); next(); }),
+    chips(FILTERS, skipCommon ? 'skip' : 'all', (v) => { skipCommon = v === 'skip'; srs.setSetting('A.skip', skipCommon); next(); }),
     h('div.card.center', kindLabel, wordBox, feedback),
     h('div.choice', btnPhony, btnValid),
     nextBtn,
     score,
-    h('p.hint', 'Keyboard: ← phony, → valid, Enter next. Fakes are generated, and every 2- and 3-letter word and every 4-letter J/Q/X/Z word is on the sheet, so a word missing from it is definitely a phony.'),
+    h('p.hint', '"Skip basic words" leaves out everyday words like HEN, ME and EGG (about 580 of them), so you only drill the ones that are genuinely in doubt. Keyboard: ← phony, → valid, Enter next. Fakes are generated, and every 2- and 3-letter word and every 4-letter J/Q/X/Z word is on the sheet, so a word missing from it is definitely a phony.'),
   );
 
   function storedPhonies() {
@@ -49,7 +54,7 @@ export default function mount(root) {
     nextBtn.hidden = true;
     btnPhony.disabled = btnValid.disabled = false;
 
-    const ids = [...poolIds(pool), ...storedPhonies()];
+    const ids = [...poolIds(pool, skipCommon), ...storedPhonies()];
     let choice = srs.pick(ids, recent);
     let word;
     // Mix in fresh phonies so roughly half of what you see is fake.
@@ -104,7 +109,7 @@ export default function mount(root) {
   }
 
   function drawScore() {
-    const st = srs.stats(poolIds(pool));
+    const st = srs.stats(poolIds(pool, skipCommon));
     score.textContent = `Session ${tally.ok}✓ ${tally.bad}✕ · ${st.mastered}/${st.total} mastered · ${st.due} due`;
   }
 
